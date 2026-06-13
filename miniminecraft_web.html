@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Minecraft 3D</title>
+<style>
+body{margin:0;overflow:hidden;font-family:sans-serif}
+#info{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.6);color:white;padding:8px}
+</style>
+</head>
+<body>
+<div id="info">
+WASD moverse | Click: romper bloque | Tecla E: colocar bloque
+</div>
+<script type="module">
+import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const light = new THREE.DirectionalLight(0xffffff, 1);
+light.position.set(5,10,5);
+scene.add(light);
+
+const blocks=[];
+const geo=new THREE.BoxGeometry(1,1,1);
+
+for(let x=-10;x<=10;x++){
+  for(let z=-10;z<=10;z++){
+    const mat=new THREE.MeshLambertMaterial({color:0x55aa55});
+    const cube=new THREE.Mesh(geo,mat);
+    cube.position.set(x,0,z);
+    scene.add(cube);
+    blocks.push(cube);
+  }
+}
+
+camera.position.set(0,2,5);
+
+const keys={};
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+addEventListener('click',()=>{
+  const ray=new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2(0,0),camera);
+  const hit=ray.intersectObjects(blocks);
+  if(hit.length){
+    scene.remove(hit[0].object);
+    blocks.splice(blocks.indexOf(hit[0].object),1);
+  }
+});
+
+addEventListener('keydown',e=>{
+ if(e.key.toLowerCase()==='e'){
+   const cube=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x888888}));
+   cube.position.set(Math.round(camera.position.x),0,Math.round(camera.position.z)-2);
+   scene.add(cube);
+   blocks.push(cube);
+ }
+});
+
+function animate(){
+ requestAnimationFrame(animate);
+ if(keys.w) camera.position.z-=0.1;
+ if(keys.s) camera.position.z+=0.1;
+ if(keys.a) camera.position.x-=0.1;
+ if(keys.d) camera.position.x+=0.1;
+ renderer.render(scene,camera);
+}
+animate();
+</script>
+</body>
+</html>
